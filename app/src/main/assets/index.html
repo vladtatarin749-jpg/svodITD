@@ -3,143 +3,620 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Тест отчёта</title>
+  <title>Свод ИТД</title>
   <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-2: #38bdf8;
+      --danger: #f87171;
+    }
+    * {
+      box-sizing: border-box;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
+      background: var(--bg);
+      color: var(--text);
       margin: 0;
-      padding: 16px;
+      padding: 14px;
+      font-size: 14px;
+    }
+    h1 {
+      font-size: 18px;
+      margin: 0 0 12px;
+    }
+    h2 {
+      font-size: 15px;
+      margin: 0 0 10px;
+      color: var(--accent-2);
     }
     .card {
-      background: #1e293b;
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
+      padding: 12px;
       margin-bottom: 12px;
     }
     label {
       display: block;
-      font-size: 13px;
-      color: #94a3b8;
+      font-size: 12px;
+      color: var(--muted);
       margin-bottom: 4px;
     }
-    input {
+    input, select {
       width: 100%;
-      box-sizing: border-box;
-      padding: 10px;
+      padding: 9px 10px;
       border-radius: 8px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: #f8fafc;
-      font-size: 15px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
       margin-bottom: 10px;
     }
-    button {
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      padding: 9px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent-2);
+      color: #082f49;
+      border-color: var(--accent-2);
+    }
+    button.primary {
       width: 100%;
-      padding: 12px;
+      padding: 11px;
       border: none;
       border-radius: 8px;
-      background: #10b981;
+      background: var(--accent);
       color: #052e16;
-      font-weight: bold;
-      font-size: 15px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button.secondary {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 12px;
       cursor: pointer;
     }
     button:active {
       opacity: 0.85;
     }
+    .status-ok { color: #34d399; font-weight: 700; }
+    .status-err { color: var(--danger); font-weight: 700; }
+    .status-wait { color: var(--accent-2); font-weight: 700; }
+    .list-item {
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: var(--card-2);
+      border: 1px solid #1e293b;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .list-item:hover {
+      border-color: var(--accent-2);
+    }
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid #263349;
+      font-size: 13px;
+    }
+    .kv:last-child { border-bottom: none; }
+    .kv-k { color: var(--muted); }
+    .kv-v { text-align: right; font-weight: 600; word-break: break-word; }
     pre {
       background: #020617;
       padding: 10px;
       border-radius: 8px;
       white-space: pre-wrap;
       word-break: break-word;
-      font-size: 12px;
-      max-height: 360px;
+      font-size: 11px;
+      max-height: 240px;
       overflow-y: auto;
-      margin: 0;
+      margin: 8px 0 0;
     }
-    .ok {
-      color: #34d399;
-      font-weight: bold;
-      margin-bottom: 8px;
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
     }
-    .err {
-      color: #f87171;
-      font-weight: bold;
-      margin-bottom: 8px;
-    }
-    .neutral {
-      font-weight: bold;
-      margin-bottom: 8px;
+    .small {
+      font-size: 12px;
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
+  <h1>Свод ИТД (без файлов)</h1>
+
+  <!-- 1. Доступ и ответственный -->
   <div class="card">
-    <label for="login">Логин</label>
-    <input id="login" type="text" autocomplete="username" />
+    <h2>1. Доступ и ответственный</h2>
+    <div class="row-2">
+      <div>
+        <label for="login">Логин (Basic Auth)</label>
+        <input id="login" type="text" autocomplete="username" />
+      </div>
+      <div>
+        <label for="password">Пароль</label>
+        <input id="password" type="password" autocomplete="current-password" />
+      </div>
+    </div>
 
-    <label for="password">Пароль</label>
-    <input id="password" type="password" autocomplete="current-password" />
+    <label for="responsible">Ответственный (логин / код в фильтре)</label>
+    <input id="responsible" type="text" placeholder="Например: ArshinovVA" />
 
-    <label for="url">URL</label>
-    <input
-      id="url"
-      type="text"
-      value="https://stroyhub.tatneft.tatar/api/etd/reports?customer=urps&groupBy=projectName&page=0&size=10"
-    />
+    <div class="chips" id="colleaguesChips"></div>
 
-    <button id="btn">Проверить доступ</button>
+    <div class="row-2">
+      <div>
+        <label for="newColleague">Добавить коллегу (логин)</label>
+        <input id="newColleague" type="text" placeholder="Логин коллеги" />
+      </div>
+      <div style="display:flex; align-items:flex-end; margin-bottom:10px;">
+        <button class="secondary" id="addColleagueBtn" type="button" style="width:100%;">+ В список</button>
+      </div>
+    </div>
   </div>
 
+  <!-- 2. Выбор разреза и фильтры -->
   <div class="card">
-    <div id="status" class="neutral">Ожидание...</div>
-    <pre id="out"></pre>
+    <h2>2. Разрез свода и фильтры</h2>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-mode="projectName" type="button">По объекту</button>
+      <button class="tab-btn" data-mode="contractorName" type="button">По подрядчику</button>
+      <button class="tab-btn" data-mode="typeOfWork" type="button">По виду работ</button>
+    </div>
+
+    <div id="workTypeHint" class="small" style="display:none; margin-bottom:8px;">
+      Если на сервере для вида работ используется свой ключ <code>groupBy</code> или фильтр, укажи его ниже при необходимости.
+    </div>
+
+    <div class="row-2">
+      <div>
+        <label for="customer">Заказчик (customer)</label>
+        <input id="customer" type="text" value="urps" />
+      </div>
+      <div>
+        <label for="groupByField">Поле groupBy</label>
+        <input id="groupByField" type="text" value="projectName" />
+      </div>
+    </div>
+
+    <label for="contractorFilter">Фильтр по подрядчику (contractor, необязательно)</label>
+    <input id="contractorFilter" type="text" placeholder="Оставьте пустым для всех" />
+
+    <div class="row-2">
+      <div>
+        <label for="pageSize">Размер страницы</label>
+        <select id="pageSize">
+          <option value="10" selected>10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+        </select>
+      </div>
+      <div>
+        <label for="pageNum">Страница (с 0)</label>
+        <input id="pageNum" type="number" min="0" value="0" />
+      </div>
+    </div>
+
+    <button class="primary" id="loadSummaryBtn" type="button">Сформировать свод</button>
+  </div>
+
+  <!-- 3. Счётчики и список -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+      <h2 style="margin:0;">3. Счётчики и список</h2>
+      <button class="secondary" id="copySummaryBtn" type="button">Копировать текст</button>
+    </div>
+
+    <div id="reqStatus" class="status-wait">Готово к запросу</div>
+    <div id="countBox" style="margin-top:8px;"></div>
+    <div id="listMeta" class="small" style="margin-top:8px;"></div>
+    <div id="listBox" style="margin-top:6px;"></div>
+
+    <div class="pager">
+      <button class="secondary" id="prevPageBtn" type="button">← Назад</button>
+      <span id="pageLabel" class="small">Стр. 0</span>
+      <button class="secondary" id="nextPageBtn" type="button">Вперёд →</button>
+    </div>
+
+    <details style="margin-top:8px;">
+      <summary class="small">Технический ответ / сырой JSON</summary>
+      <pre id="rawOut"></pre>
+    </details>
+  </div>
+
+  <!-- 4. Быстрая карточка по ID -->
+  <div class="card">
+    <h2>4. Карточка по ID (без файлов)</h2>
+    <div class="row-2">
+      <div>
+        <label for="cardIdInput">ID карточки ИТД</label>
+        <input id="cardIdInput" type="text" placeholder="Например: 2300" />
+      </div>
+      <div style="display:flex; align-items:flex-end; margin-bottom:10px;">
+        <button class="secondary" id="loadCardBtn" type="button" style="width:100%;">Открыть карточку</button>
+      </div>
+    </div>
+    <div id="cardBox"></div>
   </div>
 
   <script>
-    const loginEl = document.getElementById('login');
-    const passEl = document.getElementById('password');
-    const urlEl = document.getElementById('url');
-    const statusEl = document.getElementById('status');
-    const outEl = document.getElementById('out');
+    const BASE_URL = 'https://stroyhub.tatneft.tatar';
+    const DEFAULT_COLLEAGUES = ['ArshinovVA'];
 
-    loginEl.value = localStorage.getItem('login') || '';
-    passEl.value = localStorage.getItem('pass') || '';
+    const el = (id) => document.getElementById(id);
 
-    window.onNativeResult = function (isOk, statusText, bodyText) {
-      statusEl.className = isOk ? 'ok' : 'err';
-      statusEl.textContent = statusText;
-      outEl.textContent = (bodyText || '(Пустой ответ)').slice(0, 2000);
+    const state = {
+      mode: 'projectName',
+      lastSummaryText: '',
+      pendingJob: null,
+      countData: null,
+      reportData: null
     };
 
-    document.getElementById('btn').addEventListener('click', () => {
-      const u = loginEl.value.trim();
-      const p = passEl.value;
-      const url = urlEl.value.trim();
+    function loadSaved() {
+      el('login').value = localStorage.getItem('login') || '';
+      el('password').value = localStorage.getItem('pass') || '';
+      el('responsible').value = localStorage.getItem('responsible') || 'ArshinovVA';
+      el('customer').value = localStorage.getItem('customer') || 'urps';
+      el('contractorFilter').value = localStorage.getItem('contractorFilter') || '';
+      renderColleagues();
+    }
 
+    function saveSettings() {
+      localStorage.setItem('login', el('login').value.trim());
+      localStorage.setItem('pass', el('password').value);
+      localStorage.setItem('responsible', el('responsible').value.trim());
+      localStorage.setItem('customer', el('customer').value.trim());
+      localStorage.setItem('contractorFilter', el('contractorFilter').value.trim());
+    }
+
+    function getColleagues() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('colleagues') || 'null');
+        if (Array.isArray(raw) && raw.length) return raw;
+      } catch (_) {}
+      const mine = el('responsible').value.trim();
+      return mine ? [mine] : DEFAULT_COLLEAGUES;
+    }
+
+    function setColleagues(arr) {
+      const clean = [...new Set(arr.map((x) => x.trim()).filter(Boolean))];
+      localStorage.setItem('colleagues', JSON.stringify(clean));
+      renderColleagues();
+    }
+
+    function renderColleagues() {
+      const current = el('responsible').value.trim();
+      const box = el('colleaguesChips');
+      box.innerHTML = '';
+      getColleagues().forEach((name) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip' + (name === current ? ' active' : '');
+        btn.textContent = name;
+        btn.addEventListener('click', () => {
+          el('responsible').value = name;
+          saveSettings();
+          renderColleagues();
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    el('addColleagueBtn').addEventListener('click', () => {
+      const val = el('newColleague').value.trim();
+      if (!val) return;
+      const list = getColleagues();
+      list.push(val);
+      setColleagues(list);
+      el('responsible').value = val;
+      el('newColleague').value = '';
+      saveSettings();
+      renderColleagues();
+    });
+
+    el('responsible').addEventListener('input', () => {
+      saveSettings();
+      renderColleagues();
+    });
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mode = btn.dataset.mode;
+        el('workTypeHint').style.display = state.mode === 'typeOfWork' ? 'block' : 'none';
+        el('groupByField').value = state.mode;
+        el('pageNum').value = '0';
+      });
+    });
+
+    function buildQuery(includePagingAndGroup) {
+      const params = new URLSearchParams();
+      const resp = el('responsible').value.trim();
+      const contr = el('contractorFilter').value.trim();
+      const cust = el('customer').value.trim();
+      const grp = el('groupByField').value.trim();
+
+      if (contr) params.set('contractor', contr);
+      if (resp) params.set('responsible', resp);
+      if (cust) params.set('customer', cust);
+
+      if (includePagingAndGroup) {
+        if (grp) params.set('groupBy', grp);
+        params.set('page', String(Math.max(0, parseInt(el('pageNum').value || '0', 10))));
+        params.set('size', String(el('pageSize').value || '10'));
+      }
+      return params.toString();
+    }
+
+    function callNative(url, jobName) {
+      const u = el('login').value.trim();
+      const p = el('password').value;
       if (!u || !p) {
-        statusEl.className = 'err';
-        statusEl.textContent = 'Введите логин и пароль';
+        el('reqStatus').className = 'status-err';
+        el('reqStatus').textContent = 'Введите логин и пароль';
+        return false;
+      }
+      saveSettings();
+      if (!window.AndroidBridge || typeof window.AndroidBridge.fetchReport !== 'function') {
+        el('reqStatus').className = 'status-err';
+        el('reqStatus').textContent = 'Мост AndroidBridge не найден';
+        return false;
+      }
+      state.pendingJob = jobName;
+      window.AndroidBridge.fetchReport(url, u, p);
+      return true;
+    }
+
+    function renderCount(data) {
+      const box = el('countBox');
+      if (!data || typeof data !== 'object') {
+        box.innerHTML = '';
+        return;
+      }
+      const entries = Object.entries(data);
+      if (!entries.length) {
+        box.innerHTML = '<div class="small">Счётчики пусты</div>';
+        return;
+      }
+      box.innerHTML = entries
+        .map(([k, v]) => `<div class="kv"><span class="kv-k">${escapeHtml(k)}</span><span class="kv-v">${escapeHtml(typeof v === 'object' ? JSON.stringify(v) : String(v))}</span></div>`)
+        .join('');
+    }
+
+    function renderList(data) {
+      const listBox = el('listBox');
+      const metaBox = el('listMeta');
+      if (!data || typeof data !== 'object') {
+        listBox.innerHTML = '';
+        metaBox.textContent = '';
+        return;
+      }
+      const items = Array.isArray(data.content) ? data.content : [];
+      const total = data.totalElements ?? items.length;
+      const pageNum = data.number ?? parseInt(el('pageNum').value || '0', 10);
+      const totalPages = data.totalPages ?? '?';
+
+      el('pageLabel').textContent = `Стр. ${pageNum + 1} / ${totalPages}`;
+      metaBox.textContent = `Найдено элементов: ${total} (на странице: ${items.length})`;
+
+      if (!items.length) {
+        listBox.innerHTML = '<div class="small">По заданным фильтрам записей нет</div>';
         return;
       }
 
-      localStorage.setItem('login', u);
-      localStorage.setItem('pass', p);
+      listBox.innerHTML = '';
+      items.forEach((item) => {
+        const label = typeof item === 'string'
+          ? item
+          : (item.name || item.projectName || item.contractorName || item.typeOfWork || JSON.stringify(item));
 
-      statusEl.className = 'neutral';
-      statusEl.textContent = 'Запрос через Android...';
-      outEl.textContent = '';
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.textContent = label;
+        div.title = 'Нажмите, чтобы подставить в фильтр';
+        div.addEventListener('click', () => {
+          if (state.mode === 'contractorName') {
+            el('contractorFilter').value = label;
+            saveSettings();
+          }
+          state.lastSummaryText = `Ответственный: ${el('responsible').value.trim() || 'все'}\nРазрез (${el('groupByField').value.trim()}): ${label}`;
+          el('reqStatus').className = 'status-ok';
+          el('reqStatus').textContent = 'Выбрано: ' + label;
+        });
+        listBox.appendChild(div);
+      });
 
-      if (window.AndroidBridge && typeof window.AndroidBridge.fetchReport === 'function') {
-        window.AndroidBridge.fetchReport(url, u, p);
-      } else {
-        statusEl.className = 'err';
-        statusEl.textContent = 'Мост AndroidBridge не найден';
+      const resp = el('responsible').value.trim() || 'все';
+      const grp = el('groupByField').value.trim();
+      const lines = items.map((x, idx) => `${idx + 1}. ${typeof x === 'string' ? x : JSON.stringify(x)}`);
+      state.lastSummaryText =
+        `Свод ИТД | Ответственный: ${resp} | Разрез: ${grp} | Всего: ${total}\n` +
+        (state.countData ? `Счётчики: ${JSON.stringify(state.countData)}\n` : '') +
+        lines.join('\n');
+    }
+
+    function renderCard(data) {
+      const box = el('cardBox');
+      if (!data || typeof data !== 'object') {
+        box.innerHTML = '<div class="small">Нет данных карточки</div>';
+        return;
+      }
+      const rows = [
+        ['ID', data.id],
+        ['Объект (projectName)', data.projectName],
+        ['Шифр / комплект', data.kitNumberName],
+        ['Генподрядчик', data.generalContractorName],
+        ['Субподрядчик', data.subContractorName],
+        ['Вид работ (typeOfWork)', data.typeOfWork],
+        ['Выполнено', data.completedWork],
+        ['Статус', data.status && data.status.name ? data.status.name : data.status],
+        ['Этап (stageAtTempStorage)', data.stageAtTempStorage],
+        ['Причина ВХ', data.reasonForTempStorage],
+        ['Ответственный ТО', data.responsible_TO_Username || data.responsible_TO_SamAccountName],
+        ['Ответственный СК', data.responsibleConstructionControlUsername || data.responsibleConstructionControlSamAccountName],
+        ['Ответственный ОТН', data.responsible_OTN_Username || data.responsible_OTN_SamAccountName],
+        ['Ответственный подрядчика', data.responsibleContractorUsername || data.responsibleContractorSamAccountName],
+        ['Замечаний (remarks)', Array.isArray(data.remarks) ? data.remarks.length : 0],
+        ['Событий в истории', Array.isArray(data.approvalHistory) ? data.approvalHistory.length : 0]
+      ];
+      box.innerHTML = rows
+        .filter(([, v]) => v !== undefined && v !== null && v !== '')
+        .map(([k, v]) => `<div class="kv"><span class="kv-k">${escapeHtml(k)}</span><span class="kv-v">${escapeHtml(String(v))}</span></div>`)
+        .join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.onNativeResult = function (isOk, statusText, bodyText) {
+      el('rawOut').textContent = (bodyText || '').slice(0, 6000);
+
+      if (!isOk) {
+        el('reqStatus').className = 'status-err';
+        el('reqStatus').textContent = statusText;
+        state.pendingJob = null;
+        return;
+      }
+
+      let parsed = null;
+      try {
+        parsed = JSON.parse(bodyText);
+      } catch (e) {
+        el('reqStatus').className = 'status-err';
+        el('reqStatus').textContent = statusText + ' (не JSON)';
+        state.pendingJob = null;
+        return;
+      }
+
+      if (state.pendingJob === 'count') {
+        state.countData = parsed;
+        renderCount(parsed);
+        const reportsUrl = `${BASE_URL}/api/etd/reports?${buildQuery(true)}`;
+        el('reqStatus').className = 'status-wait';
+        el('reqStatus').textContent = 'Загружаю список...';
+        callNative(reportsUrl, 'reports');
+      } else if (state.pendingJob === 'reports') {
+        state.reportData = parsed;
+        renderList(parsed);
+        el('reqStatus').className = 'status-ok';
+        el('reqStatus').textContent = 'Свод обновлён (' + statusText + ')';
+        state.pendingJob = null;
+      } else if (state.pendingJob === 'card') {
+        renderCard(parsed);
+        el('reqStatus').className = 'status-ok';
+        el('reqStatus').textContent = 'Карточка загружена (' + statusText + ')';
+        state.pendingJob = null;
+      }
+    };
+
+    el('loadSummaryBtn').addEventListener('click', () => {
+      state.countData = null;
+      state.reportData = null;
+      el('countBox').innerHTML = '';
+      el('listBox').innerHTML = '';
+      el('reqStatus').className = 'status-wait';
+      el('reqStatus').textContent = 'Загружаю счётчики...';
+      const countUrl = `${BASE_URL}/api/etd/reports/count?${buildQuery(false)}`;
+      callNative(countUrl, 'count');
+    });
+
+    el('prevPageBtn').addEventListener('click', () => {
+      const cur = Math.max(0, parseInt(el('pageNum').value || '0', 10));
+      if (cur > 0) {
+        el('pageNum').value = String(cur - 1);
+        el('loadSummaryBtn').click();
       }
     });
+
+    el('nextPageBtn').addEventListener('click', () => {
+      const cur = Math.max(0, parseInt(el('pageNum').value || '0', 10));
+      el('pageNum').value = String(cur + 1);
+      el('loadSummaryBtn').click();
+    });
+
+    el('loadCardBtn').addEventListener('click', () => {
+      const id = el('cardIdInput').value.trim();
+      if (!id) return;
+      el('reqStatus').className = 'status-wait';
+      el('reqStatus').textContent = 'Загружаю карточку #' + id + '...';
+      callNative(`${BASE_URL}/api/etd/${encodeURIComponent(id)}`, 'card');
+    });
+
+    el('copySummaryBtn').addEventListener('click', () => {
+      if (!state.lastSummaryText) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(state.lastSummaryText).then(() => {
+          el('reqStatus').className = 'status-ok';
+          el('reqStatus').textContent = 'Свод скопирован в буфер обмена';
+        }).catch(() => {});
+      }
+    });
+
+    loadSaved();
   </script>
 </body>
 </html>
