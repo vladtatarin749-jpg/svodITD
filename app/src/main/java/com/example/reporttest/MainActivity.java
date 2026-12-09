@@ -43,7 +43,8 @@ public class MainActivity extends AppCompatActivity {
                     conn = (HttpURLConnection) url.openConnection();
                     conn.setRequestMethod("GET");
                     conn.setConnectTimeout(15000);
-                    conn.setReadTimeout(20000);
+                    conn.setReadTimeout(60000); // 60 секунд вместо 20
+
 
                     String token = Base64.encodeToString(
                             (user + ":" + pass).getBytes(StandardCharsets.UTF_8),
