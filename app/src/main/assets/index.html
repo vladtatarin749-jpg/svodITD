@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Свод ИТД</title>
+  <title>Свод ИТД по Excel</title>
+  <script src="xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -16,9 +17,7 @@
       --accent-2: #38bdf8;
       --danger: #f87171;
     }
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
@@ -27,15 +26,8 @@
       padding: 14px;
       font-size: 14px;
     }
-    h1 {
-      font-size: 18px;
-      margin: 0 0 12px;
-    }
-    h2 {
-      font-size: 15px;
-      margin: 0 0 10px;
-      color: var(--accent-2);
-    }
+    h1 { font-size: 18px; margin: 0 0 12px; }
+    h2 { font-size: 15px; margin: 0 0 10px; color: var(--accent-2); }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -126,9 +118,6 @@
       font-size: 12px;
       cursor: pointer;
     }
-    button:active {
-      opacity: 0.85;
-    }
     .status-ok { color: #34d399; font-weight: 700; }
     .status-err { color: var(--danger); font-weight: 700; }
     .status-wait { color: var(--accent-2); font-weight: 700; }
@@ -140,8 +129,17 @@
       margin-bottom: 6px;
       cursor: pointer;
     }
-    .list-item:hover {
-      border-color: var(--accent-2);
+    .list-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .list-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.35;
     }
     .kv {
       display: flex;
@@ -154,6 +152,7 @@
     .kv:last-child { border-bottom: none; }
     .kv-k { color: var(--muted); }
     .kv-v { text-align: right; font-weight: 600; word-break: break-word; }
+    .small { font-size: 12px; color: var(--muted); }
     pre {
       background: #020617;
       padding: 10px;
@@ -161,27 +160,15 @@
       white-space: pre-wrap;
       word-break: break-word;
       font-size: 11px;
-      max-height: 240px;
+      max-height: 220px;
       overflow-y: auto;
       margin: 8px 0 0;
-    }
-    .pager {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .small {
-      font-size: 12px;
-      color: var(--muted);
     }
   </style>
 </head>
 <body>
-  <h1>Свод ИТД (без файлов)</h1>
+  <h1>Свод ИТД по отчёту Excel</h1>
 
-  <!-- 1. Доступ и ответственный -->
   <div class="card">
     <h2>1. Доступ и ответственный</h2>
     <div class="row-2">
@@ -195,95 +182,66 @@
       </div>
     </div>
 
-    <label for="responsible">Ответственный (логин / код в фильтре)</label>
-    <input id="responsible" type="text" placeholder="Например: ArshinovVA" />
+    <label for="responsible">Ответственный (ФИО или часть ФИО)</label>
+    <input id="responsible" type="text" placeholder="Например: Аршинов" />
 
     <div class="chips" id="colleaguesChips"></div>
 
     <div class="row-2">
       <div>
-        <label for="newColleague">Добавить коллегу (логин)</label>
-        <input id="newColleague" type="text" placeholder="Логин коллеги" />
+        <label for="newColleague">Добавить в быстрый список</label>
+        <input id="newColleague" type="text" placeholder="ФИО коллеги или своё" />
       </div>
       <div style="display:flex; align-items:flex-end; margin-bottom:10px;">
-        <button class="secondary" id="addColleagueBtn" type="button" style="width:100%;">+ В список</button>
+        <button class="secondary" id="addColleagueBtn" type="button" style="width:100%;">+ Добавить</button>
       </div>
     </div>
   </div>
 
-  <!-- 2. Выбор разреза и фильтры -->
   <div class="card">
-    <h2>2. Разрез свода и фильтры</h2>
+    <h2>2. Скачивание отчёта и разрез свода</h2>
 
+    <div class="row-2">
+      <div>
+        <label for="customer">Технический заказчик</label>
+        <input id="customer" type="text" value="УРПС" />
+      </div>
+      <div>
+        <label for="searchQuery">Поиск по списку</label>
+        <input id="searchQuery" type="text" placeholder="Фильтр в своде" />
+      </div>
+    </div>
+
+    <label>Разрез свода</label>
     <div class="tabs">
-      <button class="tab-btn active" data-mode="projectName" type="button">По объекту</button>
-      <button class="tab-btn" data-mode="contractorName" type="button">По подрядчику</button>
-      <button class="tab-btn" data-mode="typeOfWork" type="button">По виду работ</button>
+      <button class="tab-btn active" data-group="Ген. подрядчик" type="button">По генподрядчику</button>
+      <button class="tab-btn" data-group="Проект" type="button">По объекту</button>
+      <button class="tab-btn" data-group="Вид работ (конструкции)" type="button">По виду работ</button>
     </div>
 
-    <div id="workTypeHint" class="small" style="display:none; margin-bottom:8px;">
-      Если на сервере для вида работ используется свой ключ <code>groupBy</code> или фильтр, укажи его ниже при необходимости.
+    <button class="primary" id="downloadAndBuildBtn" type="button">Скачать отчёт и пересчитать свод</button>
+    <div class="row-2" style="margin-top:8px;">
+      <button class="secondary" id="recalcOnlyBtn" type="button" style="width:100%;">Пересчитать из загруженного</button>
+      <button class="secondary" id="copySummaryBtn" type="button" style="width:100%;">Копировать свод</button>
     </div>
-
-    <div class="row-2">
-      <div>
-        <label for="customer">Заказчик (customer)</label>
-        <input id="customer" type="text" value="urps" />
-      </div>
-      <div>
-        <label for="groupByField">Поле groupBy</label>
-        <input id="groupByField" type="text" value="projectName" />
-      </div>
-    </div>
-
-    <label for="contractorFilter">Фильтр по подрядчику (contractor, необязательно)</label>
-    <input id="contractorFilter" type="text" placeholder="Оставьте пустым для всех" />
-
-    <div class="row-2">
-      <div>
-        <label for="pageSize">Размер страницы</label>
-        <select id="pageSize">
-          <option value="10" selected>10</option>
-          <option value="20">20</option>
-          <option value="50">50</option>
-        </select>
-      </div>
-      <div>
-        <label for="pageNum">Страница (с 0)</label>
-        <input id="pageNum" type="number" min="0" value="0" />
-      </div>
-    </div>
-
-    <button class="primary" id="loadSummaryBtn" type="button">Сформировать свод</button>
   </div>
 
-  <!-- 3. Счётчики и список -->
   <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-      <h2 style="margin:0;">3. Счётчики и список</h2>
-      <button class="secondary" id="copySummaryBtn" type="button">Копировать текст</button>
-    </div>
-
-    <div id="reqStatus" class="status-wait">Готово к запросу</div>
-    <div id="countBox" style="margin-top:8px;"></div>
-    <div id="listMeta" class="small" style="margin-top:8px;"></div>
-    <div id="listBox" style="margin-top:6px;"></div>
-
-    <div class="pager">
-      <button class="secondary" id="prevPageBtn" type="button">← Назад</button>
-      <span id="pageLabel" class="small">Стр. 0</span>
-      <button class="secondary" id="nextPageBtn" type="button">Вперёд →</button>
-    </div>
+    <h2>3. Свод</h2>
+    <div id="reqStatus" class="status-wait">Готово к скачиванию etd_report.xlsx</div>
+    <div id="summaryStats" class="small" style="margin-top:8px;"></div>
+    <div id="statusBreakdown" style="margin-top:8px;"></div>
+    <div id="groupList" style="margin-top:10px;"></div>
+    <div id="drillBox" style="margin-top:10px;"></div>
 
     <details style="margin-top:8px;">
-      <summary class="small">Технический ответ / сырой JSON</summary>
+      <summary class="small">Диагностика / лог</summary>
       <pre id="rawOut"></pre>
     </details>
   </div>
 
-  <!-- 4. Быстрая карточка по ID -->
   <div class="card">
-    <h2>4. Карточка по ID (без файлов)</h2>
+    <h2>4. Карточка по ID</h2>
     <div class="row-2">
       <div>
         <label for="cardIdInput">ID карточки ИТД</label>
@@ -297,25 +255,23 @@
   </div>
 
   <script>
-    const BASE_URL = 'https://stroyhub.tatneft.tatar';
-    const DEFAULT_COLLEAGUES = ['ArshinovVA'];
+    const REPORT_URL = 'https://stroyhub.tatneft.tatar/api/etd/report';
+    const CARD_API_BASE = 'https://stroyhub.tatneft.tatar/api/etd';
+    const DEFAULT_LIST = ['Аршинов'];
 
     const el = (id) => document.getElementById(id);
 
     const state = {
-      mode: 'projectName',
-      lastSummaryText: '',
-      pendingJob: null,
-      countData: null,
-      reportData: null
+      groupBy: 'Ген. подрядчик',
+      allRows: [],
+      lastSummaryText: ''
     };
 
     function loadSaved() {
       el('login').value = localStorage.getItem('login') || '';
       el('password').value = localStorage.getItem('pass') || '';
-      el('responsible').value = localStorage.getItem('responsible') || 'ArshinovVA';
-      el('customer').value = localStorage.getItem('customer') || 'urps';
-      el('contractorFilter').value = localStorage.getItem('contractorFilter') || '';
+      el('responsible').value = localStorage.getItem('responsible') || 'Аршинов';
+      el('customer').value = localStorage.getItem('customer') || 'УРПС';
       renderColleagues();
     }
 
@@ -324,7 +280,6 @@
       localStorage.setItem('pass', el('password').value);
       localStorage.setItem('responsible', el('responsible').value.trim());
       localStorage.setItem('customer', el('customer').value.trim());
-      localStorage.setItem('contractorFilter', el('contractorFilter').value.trim());
     }
 
     function getColleagues() {
@@ -332,8 +287,7 @@
         const raw = JSON.parse(localStorage.getItem('colleagues') || 'null');
         if (Array.isArray(raw) && raw.length) return raw;
       } catch (_) {}
-      const mine = el('responsible').value.trim();
-      return mine ? [mine] : DEFAULT_COLLEAGUES;
+      return DEFAULT_LIST;
     }
 
     function setColleagues(arr) {
@@ -343,18 +297,19 @@
     }
 
     function renderColleagues() {
-      const current = el('responsible').value.trim();
+      const cur = el('responsible').value.trim();
       const box = el('colleaguesChips');
       box.innerHTML = '';
       getColleagues().forEach((name) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'chip' + (name === current ? ' active' : '');
+        btn.className = 'chip' + (name === cur ? ' active' : '');
         btn.textContent = name;
         btn.addEventListener('click', () => {
           el('responsible').value = name;
           saveSettings();
           renderColleagues();
+          if (state.allRows.length) buildSummary();
         });
         box.appendChild(btn);
       });
@@ -370,6 +325,7 @@
       el('newColleague').value = '';
       saveSettings();
       renderColleagues();
+      if (state.allRows.length) buildSummary();
     });
 
     el('responsible').addEventListener('input', () => {
@@ -381,242 +337,221 @@
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        state.mode = btn.dataset.mode;
-        el('workTypeHint').style.display = state.mode === 'typeOfWork' ? 'block' : 'none';
-        el('groupByField').value = state.mode;
-        el('pageNum').value = '0';
+        state.groupBy = btn.dataset.group;
+        if (state.allRows.length) buildSummary();
       });
     });
 
-    function buildQuery(includePagingAndGroup) {
-      const params = new URLSearchParams();
-      const resp = el('responsible').value.trim();
-      const contr = el('contractorFilter').value.trim();
-      const cust = el('customer').value.trim();
-      const grp = el('groupByField').value.trim();
+    el('searchQuery').addEventListener('input', () => {
+      if (state.allRows.length) buildSummary();
+    });
 
-      if (contr) params.set('contractor', contr);
-      if (resp) params.set('responsible', resp);
-      if (cust) params.set('customer', cust);
-
-      if (includePagingAndGroup) {
-        if (grp) params.set('groupBy', grp);
-        params.set('page', String(Math.max(0, parseInt(el('pageNum').value || '0', 10))));
-        params.set('size', String(el('pageSize').value || '10'));
+    function parseExcelBase64(b64) {
+      if (typeof XLSX === 'undefined') {
+        throw new Error('Не подключён xlsx.full.min.js в assets');
       }
-      return params.toString();
+      const wb = XLSX.read(b64, { type: 'base64' });
+      const sheetName = wb.SheetNames.includes('etd_report') ? 'etd_report' : wb.SheetNames[0];
+      const ws = wb.Sheets[sheetName];
+      const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+      if (!matrix || matrix.length < 3) {
+        throw new Error('Таблица пуста или содержит меньше 3 строк');
+      }
+
+      let headerRowIdx = 1;
+      for (let r = 0; r < Math.min(5, matrix.length); r++) {
+        const rowStr = matrix[r].map((c) => String(c).trim());
+        if (rowStr.includes('ID') && rowStr.includes('Статус') && rowStr.includes('Проект')) {
+          headerRowIdx = r;
+          break;
+        }
+      }
+
+      const groupRow = headerRowIdx > 0 ? matrix[headerRowIdx - 1] : [];
+      const colRow = matrix[headerRowIdx];
+
+      let lastGroup = '';
+      const headers = colRow.map((col, idx) => {
+        const g = String(groupRow[idx] || '').trim();
+        if (g) lastGroup = g;
+        const name = String(col || '').trim() || ('Col_' + idx);
+        return {
+          rawName: name,
+          group: lastGroup,
+          index: idx
+        };
+      });
+
+      const respColumnIndices = headers
+        .filter((h) => h.rawName.toLowerCase().includes('ответственный'))
+        .map((h) => h.index);
+
+      const records = [];
+      for (let r = headerRowIdx + 1; r < matrix.length; r++) {
+        const row = matrix[r];
+        if (!row || row.every((v) => String(v || '').trim() === '')) continue;
+
+        const getByName = (target) => {
+          const found = headers.find((h) => h.rawName === target);
+          return found ? String(row[found.index] ?? '').trim() : '';
+        };
+
+        const respValues = respColumnIndices
+          .map((idx) => String(row[idx] ?? '').trim())
+          .filter(Boolean);
+
+        records.push({
+          id: getByName('ID'),
+          uid: getByName('УИД'),
+          status: getByName('Статус') || '(без статуса)',
+          customer: getByName('Технический заказчик'),
+          project: getByName('Проект') || '(не указан)',
+          kit: getByName('Номер комплекта / Шифр проекта'),
+          workType: getByName('Вид работ (конструкции)') || '(не указан)',
+          completedWork: getByName('Выполненные работы'),
+          genContractor: getByName('Ген. подрядчик') || '(не указан)',
+          contractor: getByName('Подрядчик') || '(не указан)',
+          responsibles: respValues
+        });
+      }
+
+      return records;
     }
 
-    function callNative(url, jobName) {
-      const u = el('login').value.trim();
-      const p = el('password').value;
-      if (!u || !p) {
-        el('reqStatus').className = 'status-err';
-        el('reqStatus').textContent = 'Введите логин и пароль';
-        return false;
-      }
-      saveSettings();
-      if (!window.AndroidBridge || typeof window.AndroidBridge.fetchReport !== 'function') {
-        el('reqStatus').className = 'status-err';
-        el('reqStatus').textContent = 'Мост AndroidBridge не найден';
-        return false;
-      }
-      state.pendingJob = jobName;
-      window.AndroidBridge.fetchReport(url, u, p);
-      return true;
-    }
+    function buildSummary() {
+      const custFilter = el('customer').value.trim().toLowerCase();
+      const respFilter = el('responsible').value.trim().toLowerCase();
+      const searchFilter = el('searchQuery').value.trim().toLowerCase();
 
-    function renderCount(data) {
-      const box = el('countBox');
-      if (!data || typeof data !== 'object') {
-        box.innerHTML = '';
-        return;
-      }
-      const entries = Object.entries(data);
-      if (!entries.length) {
-        box.innerHTML = '<div class="small">Счётчики пусты</div>';
-        return;
-      }
-      box.innerHTML = entries
-        .map(([k, v]) => `<div class="kv"><span class="kv-k">${escapeHtml(k)}</span><span class="kv-v">${escapeHtml(typeof v === 'object' ? JSON.stringify(v) : String(v))}</span></div>`)
-        .join('');
-    }
+      const filtered = state.allRows.filter((row) => {
+        if (custFilter && custFilter !== 'все' && custFilter !== 'all') {
+          if (!row.customer.toLowerCase().includes(custFilter)) return false;
+        }
+        if (respFilter) {
+          const hit = row.responsibles.some((name) => name.toLowerCase().includes(respFilter));
+          if (!hit) return false;
+        }
+        return true;
+      });
 
-    function renderList(data) {
-      const listBox = el('listBox');
-      const metaBox = el('listMeta');
-      if (!data || typeof data !== 'object') {
-        listBox.innerHTML = '';
-        metaBox.textContent = '';
-        return;
-      }
-      const items = Array.isArray(data.content) ? data.content : [];
-      const total = data.totalElements ?? items.length;
-      const pageNum = data.number ?? parseInt(el('pageNum').value || '0', 10);
-      const totalPages = data.totalPages ?? '?';
+      const statusCounts = {};
+      const groups = new Map();
 
-      el('pageLabel').textContent = `Стр. ${pageNum + 1} / ${totalPages}`;
-      metaBox.textContent = `Найдено элементов: ${total} (на странице: ${items.length})`;
+      const pickGroupKey = (row) => {
+        if (state.groupBy === 'Ген. подрядчик') return row.genContractor;
+        if (state.groupBy === 'Проект') return row.project;
+        if (state.groupBy === 'Вид работ (конструкции)') return row.workType;
+        return row.genContractor;
+      };
 
-      if (!items.length) {
-        listBox.innerHTML = '<div class="small">По заданным фильтрам записей нет</div>';
-        return;
+      filtered.forEach((row) => {
+        statusCounts[row.status] = (statusCounts[row.status] || 0) + 1;
+        const gKey = pickGroupKey(row);
+        if (!groups.has(gKey)) {
+          groups.set(gKey, { key: gKey, total: 0, statuses: {}, rows: [] });
+        }
+        const gObj = groups.get(gKey);
+        gObj.total += 1;
+        gObj.statuses[row.status] = (gObj.statuses[row.status] || 0) + 1;
+        gObj.rows.push(row);
+      });
+
+      let sortedGroups = Array.from(groups.values()).sort((a, b) => b.total - a.total);
+      if (searchFilter) {
+        sortedGroups = sortedGroups.filter((g) => g.key.toLowerCase().includes(searchFilter));
       }
 
-      listBox.innerHTML = '';
-      items.forEach((item) => {
-        const label = typeof item === 'string'
-          ? item
-          : (item.name || item.projectName || item.contractorName || item.typeOfWork || JSON.stringify(item));
+      el('summaryStats').textContent =
+        `Всего в файле: ${state.allRows.length} | После фильтров: ${filtered.length} | Групп (${state.groupBy}): ${sortedGroups.length}`;
+
+      const statusEntries = Object.entries(statusCounts).sort((a, b) => b[1] - a[1]);
+      el('statusBreakdown').innerHTML = statusEntries.length
+        ? statusEntries
+            .map(([st, cnt]) => `<div class="kv"><span class="kv-k">${escapeHtml(st)}</span><span class="kv-v">${cnt}</span></div>`)
+            .join('')
+        : '<div class="small">Нет записей по текущим фильтрам</div>';
+
+      el('drillBox').innerHTML = '';
+      const listEl = el('groupList');
+      listEl.innerHTML = '';
+
+      sortedGroups.forEach((g) => {
+        const topStatuses = Object.entries(g.statuses)
+          .sort((a, b) => b[1] - a[1])
+          .map(([st, cnt]) => `${st}: ${cnt}`)
+          .join(' • ');
 
         const div = document.createElement('div');
         div.className = 'list-item';
-        div.textContent = label;
-        div.title = 'Нажмите, чтобы подставить в фильтр';
+        div.innerHTML =
+          `<div class="list-head"><span>${escapeHtml(g.key)}</span><span>${g.total}</span></div>` +
+          `<div class="list-sub">${escapeHtml(topStatuses)}</div>`;
+
         div.addEventListener('click', () => {
-          if (state.mode === 'contractorName') {
-            el('contractorFilter').value = label;
-            saveSettings();
-          }
-          state.lastSummaryText = `Ответственный: ${el('responsible').value.trim() || 'все'}\nРазрез (${el('groupByField').value.trim()}): ${label}`;
-          el('reqStatus').className = 'status-ok';
-          el('reqStatus').textContent = 'Выбрано: ' + label;
+          renderDrill(g);
         });
-        listBox.appendChild(div);
+        listEl.appendChild(div);
       });
 
-      const resp = el('responsible').value.trim() || 'все';
-      const grp = el('groupByField').value.trim();
-      const lines = items.map((x, idx) => `${idx + 1}. ${typeof x === 'string' ? x : JSON.stringify(x)}`);
+      const lines = sortedGroups.map((g, idx) => `${idx + 1}. ${g.key} — ${g.total}`);
       state.lastSummaryText =
-        `Свод ИТД | Ответственный: ${resp} | Разрез: ${grp} | Всего: ${total}\n` +
-        (state.countData ? `Счётчики: ${JSON.stringify(state.countData)}\n` : '') +
+        `Свод ИТД | Заказчик: ${el('customer').value.trim() || 'все'} | ` +
+        `Ответственный: ${el('responsible').value.trim() || 'все'} | ` +
+        `Разрез: ${state.groupBy} | Строк: ${filtered.length}\n` +
         lines.join('\n');
     }
 
-    function renderCard(data) {
-      const box = el('cardBox');
-      if (!data || typeof data !== 'object') {
-        box.innerHTML = '<div class="small">Нет данных карточки</div>';
-        return;
-      }
-      const rows = [
-        ['ID', data.id],
-        ['Объект (projectName)', data.projectName],
-        ['Шифр / комплект', data.kitNumberName],
-        ['Генподрядчик', data.generalContractorName],
-        ['Субподрядчик', data.subContractorName],
-        ['Вид работ (typeOfWork)', data.typeOfWork],
-        ['Выполнено', data.completedWork],
-        ['Статус', data.status && data.status.name ? data.status.name : data.status],
-        ['Этап (stageAtTempStorage)', data.stageAtTempStorage],
-        ['Причина ВХ', data.reasonForTempStorage],
-        ['Ответственный ТО', data.responsible_TO_Username || data.responsible_TO_SamAccountName],
-        ['Ответственный СК', data.responsibleConstructionControlUsername || data.responsibleConstructionControlSamAccountName],
-        ['Ответственный ОТН', data.responsible_OTN_Username || data.responsible_OTN_SamAccountName],
-        ['Ответственный подрядчика', data.responsibleContractorUsername || data.responsibleContractorSamAccountName],
-        ['Замечаний (remarks)', Array.isArray(data.remarks) ? data.remarks.length : 0],
-        ['Событий в истории', Array.isArray(data.approvalHistory) ? data.approvalHistory.length : 0]
-      ];
-      box.innerHTML = rows
-        .filter(([, v]) => v !== undefined && v !== null && v !== '')
-        .map(([k, v]) => `<div class="kv"><span class="kv-k">${escapeHtml(k)}</span><span class="kv-v">${escapeHtml(String(v))}</span></div>`)
-        .join('');
+    function renderDrill(gObj) {
+      const box = el('drillBox');
+      const sampleRows = gObj.rows.slice(0, 30);
+      box.innerHTML =
+        `<div class="card" style="background:#0b1220; margin:0;">` +
+        `<div style="font-weight:700; margin-bottom:6px;">${escapeHtml(gObj.key)} (${gObj.total} шт.)</div>` +
+        sampleRows.map((r) =>
+          `<div class="list-item" style="background:#1e293b;" data-card-id="${escapeHtml(r.id)}">` +
+          `<div class="list-head"><span>ID ${escapeHtml(r.id)} • ${escapeHtml(r.status)}</span><span>${escapeHtml(r.workType)}</span></div>` +
+          `<div class="list-sub">${escapeHtml(r.project)}${r.kit ? ' | ' + escapeHtml(r.kit) : ''}</div>` +
+          `</div>`
+        ).join('') +
+        (gObj.rows.length > 30 ? `<div class="small">Показаны первые 30 из ${gObj.rows.length}</div>` : '') +
+        `</div>`;
+
+      box.querySelectorAll('[data-card-id]').forEach((item) => {
+        item.addEventListener('click', () => {
+          const cid = item.getAttribute('data-card-id');
+          if (!cid) return;
+          el('cardIdInput').value = cid;
+          el('loadCardBtn').click();
+        });
+      });
     }
 
-    function escapeHtml(s) {
-      return String(s)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    window.onNativeResult = function (isOk, statusText, bodyText) {
-      el('rawOut').textContent = (bodyText || '').slice(0, 6000);
-
+    window.onExcelDownloaded = function (isOk, statusText, payload) {
       if (!isOk) {
         el('reqStatus').className = 'status-err';
         el('reqStatus').textContent = statusText;
-        state.pendingJob = null;
+        el('rawOut').textContent = payload || '';
         return;
       }
 
-      let parsed = null;
       try {
-        parsed = JSON.parse(bodyText);
+        el('reqStatus').className = 'status-wait';
+        el('reqStatus').textContent = 'Файл сохранён, разбираю таблицы...';
+        state.allRows = parseExcelBase64(payload);
+        buildSummary();
+        el('reqStatus').className = 'status-ok';
+        el('reqStatus').textContent = 'Готово (' + statusText + ')';
+        el('rawOut').textContent = 'Загружено строк из Excel: ' + state.allRows.length;
       } catch (e) {
         el('reqStatus').className = 'status-err';
-        el('reqStatus').textContent = statusText + ' (не JSON)';
-        state.pendingJob = null;
-        return;
-      }
-
-      if (state.pendingJob === 'count') {
-        state.countData = parsed;
-        renderCount(parsed);
-        const reportsUrl = `${BASE_URL}/api/etd/reports?${buildQuery(true)}`;
-        el('reqStatus').className = 'status-wait';
-        el('reqStatus').textContent = 'Загружаю список...';
-        callNative(reportsUrl, 'reports');
-      } else if (state.pendingJob === 'reports') {
-        state.reportData = parsed;
-        renderList(parsed);
-        el('reqStatus').className = 'status-ok';
-        el('reqStatus').textContent = 'Свод обновлён (' + statusText + ')';
-        state.pendingJob = null;
-      } else if (state.pendingJob === 'card') {
-        renderCard(parsed);
-        el('reqStatus').className = 'status-ok';
-        el('reqStatus').textContent = 'Карточка загружена (' + statusText + ')';
-        state.pendingJob = null;
+        el('reqStatus').textContent = 'Ошибка разбора Excel: ' + e.message;
+        el('rawOut').textContent = String(e.stack || e.message);
       }
     };
 
-    el('loadSummaryBtn').addEventListener('click', () => {
-      state.countData = null;
-      state.reportData = null;
-      el('countBox').innerHTML = '';
-      el('listBox').innerHTML = '';
-      el('reqStatus').className = 'status-wait';
-      el('reqStatus').textContent = 'Загружаю счётчики...';
-      const countUrl = `${BASE_URL}/api/etd/reports/count?${buildQuery(false)}`;
-      callNative(countUrl, 'count');
-    });
-
-    el('prevPageBtn').addEventListener('click', () => {
-      const cur = Math.max(0, parseInt(el('pageNum').value || '0', 10));
-      if (cur > 0) {
-        el('pageNum').value = String(cur - 1);
-        el('loadSummaryBtn').click();
-      }
-    });
-
-    el('nextPageBtn').addEventListener('click', () => {
-      const cur = Math.max(0, parseInt(el('pageNum').value || '0', 10));
-      el('pageNum').value = String(cur + 1);
-      el('loadSummaryBtn').click();
-    });
-
-    el('loadCardBtn').addEventListener('click', () => {
-      const id = el('cardIdInput').value.trim();
-      if (!id) return;
-      el('reqStatus').className = 'status-wait';
-      el('reqStatus').textContent = 'Загружаю карточку #' + id + '...';
-      callNative(`${BASE_URL}/api/etd/${encodeURIComponent(id)}`, 'card');
-    });
-
-    el('copySummaryBtn').addEventListener('click', () => {
-      if (!state.lastSummaryText) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(state.lastSummaryText).then(() => {
-          el('reqStatus').className = 'status-ok';
-          el('reqStatus').textContent = 'Свод скопирован в буфер обмена';
-        }).catch(() => {});
-      }
-    });
-
-    loadSaved();
-  </script>
-</body>
-</html>
+    el('downloadAndBuildBtn').addEventListener('click', () => {
+      const u = el('login').value.trim();
+      const p = el('password').value;
+      if (!u || !p) {
+        el('reqStatus').className =
