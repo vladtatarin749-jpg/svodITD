@@ -554,4 +554,127 @@
       const u = el('login').value.trim();
       const p = el('password').value;
       if (!u || !p) {
-        el('reqStatus').className =
+        el('reqStatus').className = 'status-err';
+        el('reqStatus').textContent = 'Введите логин и пароль';
+        return;
+      }
+      if (!window.AndroidBridge || typeof window.AndroidBridge.downloadReport !== 'function') {
+        el('reqStatus').className = 'status-err';
+        el('reqStatus').textContent = 'Метод downloadReport в AndroidBridge не найден';
+        return;
+      }
+      saveSettings();
+      el('reqStatus').className = 'status-wait';
+      el('reqStatus').textContent = 'Скачиваю etd_report.xlsx...';
+      window.AndroidBridge.downloadReport(REPORT_URL, u, p);
+    });
+
+    el('recalcOnlyBtn').addEventListener('click', () => {
+      saveSettings();
+      if (!state.allRows.length) {
+        el('reqStatus').className = 'status-err';
+        el('reqStatus').textContent = 'Сначала скачайте отчёт';
+        return;
+      }
+      buildSummary();
+      el('reqStatus').className = 'status-ok';
+      el('reqStatus').textContent = 'Свод пересчитан';
+    });
+
+    el('copySummaryBtn').addEventListener('click', () => {
+      if (!state.lastSummaryText) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(state.lastSummaryText).then(() => {
+          el('reqStatus').className = 'status-ok';
+          el('reqStatus').textContent = 'Свод скопирован в буфер обмена';
+        }).catch(() => {});
+      }
+    });
+
+    function renderCard(data) {
+      const box = el('cardBox');
+      if (!data || typeof data !== 'object') {
+        box.innerHTML = '<div class="small">Нет данных карточки</div>';
+        return;
+      }
+      const rows = [
+        ['ID', data.id],
+        ['Объект (projectName)', data.projectName],
+        ['Шифр / комплект', data.kitNumberName],
+        ['Генподрядчик', data.generalContractorName],
+        ['Субподрядчик', data.subContractorName],
+        ['Вид работ (typeOfWork)', data.typeOfWork],
+        ['Выполнено', data.completedWork],
+        ['Статус', data.status && data.status.name ? data.status.name : data.status],
+        ['Этап (stageAtTempStorage)', data.stageAtTempStorage],
+        ['Причина ВХ', data.reasonForTempStorage],
+        ['Ответственный ТО', data.responsible_TO_Username || data.responsible_TO_SamAccountName],
+        ['Ответственный СК', data.responsibleConstructionControlUsername || data.responsibleConstructionControlSamAccountName],
+        ['Ответственный ОТН', data.responsible_OTN_Username || data.responsible_OTN_SamAccountName],
+        ['Ответственный подрядчика', data.responsibleContractorUsername || data.responsibleContractorSamAccountName],
+        ['Замечаний (remarks)', Array.isArray(data.remarks) ? data.remarks.length : 0],
+        ['Событий в истории', Array.isArray(data.approvalHistory) ? data.approvalHistory.length : 0]
+      ];
+      box.innerHTML = rows
+        .filter(([, v]) => v !== undefined && v !== null && v !== '')
+        .map(([k, v]) => `<div class="kv"><span class="kv-k">${escapeHtml(k)}</span><span class="kv-v">${escapeHtml(String(v))}</span></div>`)
+        .join('');
+    }
+
+    window.onNativeResult = function (isOk, statusText, bodyText) {
+      if (!isOk) {
+        el('reqStatus').className = 'status-err';
+        el('reqStatus').textContent = statusText;
+        el('rawOut').textContent = bodyText || '';
+        return;
+      }
+      try {
+        const parsed = JSON.parse(bodyText);
+        renderCard(parsed);
+        el('reqStatus').className = 'status-ok';
+        el('reqStatus').textContent = 'Карточка загружена (' + statusText + ')';
+      } catch (e) {
+        el('reqStatus').className = 'status-err';
+        el('reqStatus').textContent = 'Ошибка разбора карточки: ' + e.message;
+      }
+    };
+
+    el('loadCardBtn').addEventListener('click', () => {
+      const id = el('cardIdInput').value.trim();
+      const u = el('login').value.trim();
+      const p = el('password').value;
+
+      if (!u || !p) {
+        el('reqStatus').className = 'status-err';
+        el('reqStatus').textContent = 'Сначала заполните логин и пароль';
+        return;
+      }
+      if (!id) {
+        el('reqStatus').className = 'status-err';
+        el('reqStatus').textContent = 'Введите ID карточки';
+        return;
+      }
+      if (!window.AndroidBridge || typeof window.AndroidBridge.fetchReport !== 'function') {
+        el('reqStatus').className = 'status-err';
+        el('reqStatus').textContent = 'Мост AndroidBridge.fetchReport недоступен';
+        return;
+      }
+
+      saveSettings();
+      el('reqStatus').className = 'status-wait';
+      el('reqStatus').textContent = 'Загружаю карточку #' + id + '...';
+      window.AndroidBridge.fetchReport(`${CARD_API_BASE}/${encodeURIComponent(id)}`, u, p);
+    });
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    loadSaved();
+  </script>
+</body>
+</html>
